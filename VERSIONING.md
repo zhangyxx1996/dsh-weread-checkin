@@ -138,7 +138,7 @@ $git = (Get-Command git -ErrorAction SilentlyContinue).Source
 
 ## 注意
 
-- **源码目录名 ≠ 包名**：目录是任意路径（作者本机是 `D:\DSH工作区\微信读书插件`，2026-11-01
+- **源码目录名 ≠ 包名**：目录是任意路径（作者本机是 `E:\工作区\DSH工作区\微信读书插件`，2026-11-01
   从 `dsh-weread-checkin` 迁来），包名仍是 `dsh-weread-checkin`。
   `package.json` / `cordis.patch.yml` / `client.js` / `index.js` / `release.ps1`
   里的 `dsh-weread-checkin` 是**包标识、Junction 名和 GitHub 仓库名**，改目录时不能跟着改。
@@ -159,4 +159,4 @@ $git = (Get-Command git -ErrorAction SilentlyContinue).Source
 - 本机 git 走 schannel 会报 `SEC_E_NO_CREDENTIALS`，所以本仓库固定了
   `http.sslBackend=openssl` + `http.sslVerify=false`（本机证书链不全导致的，不影响安全边界）。
 - 回归脚本 `probe-client-run.mjs` 已改为按自身文件位置读 `client.js`，
-  **换目录后不用再改路径**；其它 `probe-*.mjs` 若再出现写死的 `D:\DSH工作区\...` 路径，同样改成相对定位。
+  **换目录后不用再改路径**；其它 `probe-*.mjs` 若再出现写死的 `E:\工作区\DSH工作区\...` 路径，同样改成相对定位。

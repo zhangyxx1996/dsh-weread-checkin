@@ -333,7 +333,7 @@ export function apply(ctx, config = {}) {
     return { jar, base: base && typeof base === 'object' ? base : DEFAULT_BASE };
   }
 
-  /** 官方 API Key：环境变量优先，其次凭据文件（应对 Host 启动早于 Key 设置）。 */
+  /** 官方 API Key：凭据文件优先，环境变量兜底（设置页改完立刻生效，无需重启 Host）。 */
   const apiKeyNow = () => resolveApiKey(loadCredentials);
 
   /** 自动打卡时间：界面设置优先，其次配置文件。空串表示不自动。 */

@@ -37,10 +37,10 @@
    `package.json`、`index.js`、`client.js` 这几个文件。
    **如果打开后里面还套着一层同名文件夹，说明多套了一层，把里面那层拿出来用。**
 
-4. 把这个文件夹挪到你想长期放的地方，比如 `D:\DSH工作区\`，并**改成好记的名字**：
+4. 把这个文件夹挪到你想长期放的地方，比如 `E:\工作区\DSH工作区\`，并**改成好记的名字**：
 
    ```
-   D:\DSH工作区\微信读书插件\
+   E:\工作区\DSH工作区\微信读书插件\
    ```
 
    路径里有中文和空格都没问题。**关键是记住这个绝对路径**，第三步要用。
@@ -62,13 +62,13 @@
 
 ```powershell
 # 1. 先建好父目录（不存在的话）
-New-Item -ItemType Directory -Path 'D:\DSH工作区' -Force
+New-Item -ItemType Directory -Path 'E:\工作区\DSH工作区' -Force
 
 # 2. 克隆。最后一个参数就是你想要的本地目录，不存在会自动创建
-git clone https://github.com/zhangyxx1996/dsh-weread-checkin.git 'D:\DSH工作区\微信读书插件'
+git clone https://github.com/zhangyxx1996/dsh-weread-checkin.git 'E:\工作区\DSH工作区\微信读书插件'
 
 # 3. 确认拿到了
-Get-ChildItem 'D:\DSH工作区\微信读书插件' -Filter package.json
+Get-ChildItem 'E:\工作区\DSH工作区\微信读书插件' -Filter package.json
 ```
 
 看到 `package.json` 就成功了。以后想更新到最新版，在该目录里执行 `git pull` 即可。
@@ -81,7 +81,7 @@ Get-ChildItem 'D:\DSH工作区\微信读书插件' -Filter package.json
 
 打开 DSH，把这段交给 AI：
 
-> 把 `D:\DSH工作区\微信读书插件` 这个本地目录作为 bundle 装进当前 profile，然后提示我重启 DSH。
+> 把 `E:\工作区\DSH工作区\微信读书插件` 这个本地目录作为 bundle 装进当前 profile，然后提示我重启 DSH。
 
 等价于 `plugin_manager install_bundle`：它会在 profile 的 `package.json` 里加一条
 `link:<绝对路径>` 依赖，并写进 `dsh.profile.bundles`。之后 `profiles/<profile>/node_modules/dsh-weread-checkin`
@@ -250,8 +250,10 @@ Get-ChildItem 'D:\DSH工作区\微信读书插件' -Filter package.json
 
 凭据保存在本机的 `C:\Users\<你>\.dsh\weread-credentials.json`，不写进插件配置。
 
-> Windows 上如果把 Key 写在「用户环境变量」里，已经在运行的 Host 进程读不到
-> （进程环境在启动时固定），所以请在设置页里也填一份。
+> **优先级：设置页（凭据文件）优先，`WEREAD_API_KEY` 环境变量兜底。**
+> 设置页保存的 Key 立刻生效；环境变量只是进程启动时的快照，所以它排在后面——
+> 否则你在设置页换了 Key，进程里那份旧值仍会一直盖住新值，不重启就一直是 401。
+> 只用环境变量不做设置也没问题，插件照样读得到。
 
 ## 验证打卡是否真的生效
 
@@ -315,7 +317,7 @@ pnpm install          # 只需一次，装 electron
 node build.mjs        # 打出便携版，产物在 desktop\dist\微信读书打卡
 ```
 
-⚠️ **打包产物不要放在 `D:\DSH工作区` 这类工作区目录下运行**：那类目录带可继承的 Low
+⚠️ **打包产物不要放在 `E:\工作区\DSH工作区` 这类工作区目录下运行**：那类目录带可继承的 Low
 完整性级别标签，复制进去的 exe 会继承 Low IL，Electron 的 GUI 模式一启动就
 `EXCEPTION_BREAKPOINT` 秒退（控制台模式 `ELECTRON_RUN_AS_NODE=1` 反倒正常）。
 放到普通目录（例如 `D:\微信读书打卡`）即可，详见 desktop/README.md。

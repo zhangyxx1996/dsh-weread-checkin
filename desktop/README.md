@@ -51,7 +51,7 @@ mod.apply(ctx, {
 ## 打包
 
 ```powershell
-cd D:\DSH工作区\微信读书插件\desktop
+cd E:\工作区\DSH工作区\微信读书插件\desktop
 npm install            # 只需一次，装 electron + react
 node build.mjs         # → desktop\dist\微信读书打卡
 ```
@@ -65,9 +65,9 @@ node build.mjs         # → desktop\dist\微信读书打卡
 Copy-Item desktop\dist\微信读书打卡 D:\微信读书打卡 -Recurse
 ```
 
-## ⚠️ 不能放在 D:\DSH工作区 下运行
+## ⚠️ 不能放在 E:\工作区\DSH工作区 下运行
 
-`D:\DSH工作区` 这个目录带有一条**可继承的低完整性级别标签**：
+`E:\工作区\DSH工作区` 这个目录带有一条**可继承的低完整性级别标签**：
 
 ```
 Mandatory Label\Low Mandatory Level:(OI)(CI)(NW)
@@ -84,7 +84,7 @@ Received fatal exception EXCEPTION_BREAKPOINT
 
 已验证：
 - 同一份产物（SHA256 `62C62D17...`）放在 `D:\微信读书打卡` → 正常启动、4 个进程、能读到数据
-- 放进 `D:\DSH工作区\任何子目录` → 秒退，且 `icacls` 显示 `Mandatory Label\Low Mandatory Level`
+- 放进 `E:\工作区\DSH工作区\任何子目录` → 秒退，且 `icacls` 显示 `Mandatory Label\Low Mandatory Level`
 - 只有 GUI 模式崩；`ELECTRON_RUN_AS_NODE=1`（纯 node 模式，不起渲染子进程）在工作区内正常
 - `notepad` / `regedit` 在工作区内能起（它们不需要那些跨完整性级别的写操作）
 

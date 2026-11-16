@@ -15,28 +15,29 @@ const GATEWAY = 'https://i.weread.qq.com/api/agent/gateway';
 /** 实测服务端要求的最小版本；过低会回 upgrade_info。 */
 const SKILL_VERSION = '1.0.3';
 
-/** 读取 API Key：环境变量优先（用户已在系统里配好）。 */
+/** 读取环境变量里的 API Key（兜底来源，非首选）。 */
 export function readApiKey(env = process.env) {
   const v = env.WEREAD_API_KEY;
   return typeof v === 'string' && v.trim() !== '' ? v.trim() : null;
 }
 
 /**
- * 读取 API Key，环境变量不可用时回退到凭据文件里保存的 apiKey。
+ * 读取 API Key：凭据文件里的 apiKey 优先，环境变量只作兜底。
  *
- * 必要性：Windows 上用户把 Key 写在「用户环境变量」时，已经在运行的
- * Host 进程拿不到它（进程环境在启动时固定），所以设置页也能存一份。
+ * 为什么文件优先：设置页写入的就是这个文件，它必须在改完立刻生效。环境变量是
+ * 进程启动时的快照，用户在设置页换了 Key 之后，进程里那份旧值仍会一直盖住新值，
+ * 表现为「明明改了 Key 还是 401」，而且不重启就永远修不好。反过来，文件里没有
+ * Key（或文件读不出来）时的兜底走环境变量，所以在系统里配过 Key 的老用户照样能用。
  */
 export async function resolveApiKey(readStored) {
-  const fromEnv = readApiKey();
-  if (fromEnv) return fromEnv;
   try {
     const stored = await readStored();
     const v = stored?.apiKey;
-    return typeof v === 'string' && v.trim() !== '' ? v.trim() : null;
+    if (typeof v === 'string' && v.trim() !== '') return v.trim();
   } catch {
-    return null;
+    // 凭据文件读不出来（权限 / 损坏）不是致命错误，继续走环境变量兜底
   }
+  return readApiKey();
 }
 
 async function callGateway(apiKey, body, signal) {
