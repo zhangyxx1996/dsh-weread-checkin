@@ -4,16 +4,50 @@
 ![DSH](https://img.shields.io/badge/DeepSeek%20Harness-plugin-blue)
 
 在 [DeepSeek Harness](https://github.com/deepseek-ai) 里完成微信读书每日打卡：手动一键、每天定时、或让 AI 代劳。
+同一份仓库还带一个**不依赖 DSH 的便携技能**，Claude Code、Codex、Cursor、豆包等任何能运行 Node 的 Agent 都能用。
 
-当前版本 **v1.3.1**（版本号会自动显示在插件面板底部与设置页「关于」里）。
+当前版本 **v1.4.0**（版本号会自动显示在插件面板底部与设置页「关于」里）。
 
 > **只需要一次 Cookie，不需要抓包。** 上报模板有内置兜底，粘一次 Cookie 就能用。
+
+## 给其他 Agent 用：便携技能 weread-checkin（不需要 DSH）
+
+从 v1.4.0 起，仓库自带一份遵循 [Agent Skills](https://agentskills.io) 开放格式（`SKILL.md`）的便携技能：
+[`skills/weread-checkin/`](skills/weread-checkin/SKILL.md)。它只有一个 `SKILL.md`、一个 MIT `LICENSE`
+和一个**零第三方依赖**的 Node.js ≥ 20 脚本，不用 `npm install`，不用装 DSH 插件。
+
+- **能力**：每日阅读打卡（每 30 秒上报一次）、按今日进度智能补差（默认目标 10 分钟）、上报前后对比官方统计验证、
+  只读查询今日阅读时长与阅读天数；`wr_skey` 失效自动续期。**不含**本插件的 DSH 面板、日历、书架、笔记等界面或统计功能。
+- **怎么装**：把 `skills/weread-checkin/` 整个目录拷到对应 Agent 的 skills 目录即可，例如
+  Claude Code `~/.claude/skills/weread-checkin/`、通用 Agent Skills `~/.agents/skills/weread-checkin/`、
+  DSH `~/.dsh/skills/weread-checkin/`。不支持技能的 Agent 也能直接执行脚本。
+- **先配凭据**：新建 `~/.weread-checkin/credentials.json`（Windows：`%USERPROFILE%\.weread-checkin\credentials.json`），
+  写入 `{"cookie":"<整段 Cookie 或 Copy as cURL (bash)>","apiKey":"wrk-..."}`；`apiKey` 可选但强烈建议，
+  有了它才能查进度和验证时长是否计入（从微信读书官方 skills 获取）。如果本机已配置过 DSH 插件，
+  脚本会**自动复用** `~/.dsh/profiles/*/weread-credentials.json`，不用重复粘贴；凭据只在本机读取，不会输出到日志或 JSON。
+- **怎么用**：
+
+  ```powershell
+  # 只读查询今日已读多少 / 是否达标（需要 API Key）
+  node skills/weread-checkin/scripts/weread-checkin.mjs --status --json
+  # 默认打卡：只补到每日目标 10 分钟，完成后验证；Agent 调用时请把命令超时设为至少 15 分钟
+  node skills/weread-checkin/scripts/weread-checkin.mjs --json
+  # 只看计划、不上报（安全的首次自检）
+  node skills/weread-checkin/scripts/weread-checkin.mjs --dry-run --json
+  ```
+
+- **给豆包等 AI 解析**：直接发 GitHub 页面
+  <https://github.com/zhangyxx1996/dsh-weread-checkin/tree/main/skills/weread-checkin>，
+  或原始 Markdown <https://raw.githubusercontent.com/zhangyxx1996/dsh-weread-checkin/main/skills/weread-checkin/SKILL.md>。
+  完整参数、JSON 字段、退出码、定时运行方式与排障表都在 [SKILL.md](skills/weread-checkin/SKILL.md) 里。
+
+离线回归测试（不联网、不碰真实凭据）：`node tests/weread-checkin-skill.test.mjs`。
 
 ## 安装
 
 ### 第一步：装好 DSH 桌面端
 
-本插件是 DSH 的 bundle，**不能单独运行**，先确认桌面端能正常打开。
+本插件（DSH 面板那部分）是 DSH 的 bundle，**不能单独在 DSH 外加载**，先确认桌面端能正常打开。
 插件只要求 `node >= 20`，DSH 自带 runtime，不用另外装 Node。
 
 ### 第二步：把源码放到本机
@@ -26,15 +60,16 @@
 1. 在浏览器地址栏粘贴这一行，回车：
 
    ```
-   https://codeload.github.com/zhangyxx1996/dsh-weread-checkin/zip/refs/tags/v1.3.1
+   https://codeload.github.com/zhangyxx1996/dsh-weread-checkin/zip/refs/tags/v1.4.0
    ```
 
-   它会**直接开始下载**一个约 80 KB 的文件 `dsh-weread-checkin-1.3.1.zip`（不会跳转到别的页面）。
+   它会**直接开始下载**一个 zip 文件 `dsh-weread-checkin-1.4.0.zip`（不会跳转到别的页面）。
 
 2. 打开「下载」文件夹，右键这个 zip → **全部解压缩**（Windows 自带，不用装 WinRAR / 7-Zip）。
 
-3. 解压出来是一个名为 `dsh-weread-checkin-1.3.1` 的文件夹，里面应该能直接看到
+3. 解压出来是一个名为 `dsh-weread-checkin-1.4.0` 的文件夹，里面应该能直接看到
    `package.json`、`index.js`、`client.js` 这几个文件。
+   仓库自带的便携技能在其中的 `skills/weread-checkin/` 子目录里，不装 DSH 也可以直接用它。
    **如果打开后里面还套着一层同名文件夹，说明多套了一层，把里面那层拿出来用。**
 
 4. 把这个文件夹挪到你想长期放的地方，比如 `E:\工作区\DSH工作区\`，并**改成好记的名字**：
@@ -48,7 +83,7 @@
 > 缺点：zip 是某个版本的定版快照，没有 git 历史。以后想看改了什么、或者想回滚，
 > 只能重新下另一个版本的 zip。
 >
-> 想拿**当前最新代码**而不是定版，把上面链接里的 `tags/v1.3.1` 换成 `heads/main` 即可：
+> 想拿**当前最新代码**而不是定版，把上面链接里的 `tags/v1.4.0` 换成 `heads/main` 即可：
 > `https://codeload.github.com/zhangyxx1996/dsh-weread-checkin/zip/refs/heads/main`
 > （下载的文件名会变成 `dsh-weread-checkin-main.zip`）。想更新时重新下一遍、解压覆盖原目录即可。
 

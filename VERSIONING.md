@@ -98,6 +98,8 @@ $git = (Get-Command git -ErrorAction SilentlyContinue).Source
 | `index.js` / `client.js` / `weread-api.js` / `weread-verify.js` / `weread-login.js` | `probe-*.mjs` 一次性诊断脚本 |
 | `package.json` / `cordis.patch.yml` / `locale/` / `icon.svg` | `_diag.mjs` |
 | `README.md` | `node_modules/`、`*.log` |
+| `skills/weread-checkin/`（v1.4.0 新增：跨 Agent 便携技能 `SKILL.md` + 脚本 + `LICENSE`） | |
+| `tests/weread-checkin-skill.test.mjs`（v1.4.0 新增：便携技能离线回归，`node tests/weread-checkin-skill.test.mjs` 直接运行） | |
 | 回归测试：`probe-client-run.mjs`、`probe-host.mjs`、`probe-layout-fix.mjs`、`probe-auth-renewal.mjs` | |
 
 诊断脚本用完即弃（`probe-scroll*.mjs`、`probe-slot*.mjs` 之类），
